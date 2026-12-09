@@ -37,10 +37,8 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;m
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <main>
-<header data-enter><h1>電腦硬體裝修丙級</h1><p>技術士技能檢定 · 學科練習</p></header>
+<header data-enter><h1>電腦硬體裝修丙級</h1><p>學科練習 · 116 年 1 月 1 日起報檢適用</p></header>
 <form id="setup" class="panel">
-  <label for="edition">報檢年份</label>
-  <select id="edition"><option value="115">115 年報檢適用</option><option value="116">116 年 1 月 1 日起報檢適用</option></select>
   <label for="subject">科目</label>
   <select id="subject"><option value="12000">12000 電腦硬體裝修</option><option value="90011">90011 資訊相關共用科目</option></select>
   <label for="group">工作項目</label>
@@ -205,13 +203,12 @@ function finish() {
   find("result-title").focus({ preventScroll: true });
 }
 
-const edition = find("edition");
 const subject = find("subject");
 const groupSelect = find("group");
 const countSelect = find("count");
 
 function activeBank() {
-  return banks[edition.value][subject.value];
+  return banks[subject.value];
 }
 
 function activeRows() {
@@ -242,7 +239,7 @@ function selectedQuestions() {
   return shuffle(rows).slice(0, count).map(shuffleOptions);
 }
 
-edition.onchange = subject.onchange = updateBank;
+subject.onchange = updateBank;
 groupSelect.onchange = updateCounts;
 updateBank();
 
