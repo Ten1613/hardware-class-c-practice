@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-Hant" data-type="software">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="練習電腦硬體裝修丙級專業科目與資訊相關職類共用科目。">
+<title>電腦硬體裝修丙級｜學科練習</title>
+<style>
+:root{font:17px/1.65 system-ui,"Microsoft JhengHei",sans-serif;color:#192e2a;background:#eef3ee;--ink:#124f42;--line:#c9d7cf}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 32px,720px);margin:clamp(22px,6vh,70px) auto}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,5vw,2.65rem);line-height:1.2;letter-spacing:-.045em}
+h2{font-size:clamp(1.15rem,4vw,1.5rem);line-height:1.5;overflow-wrap:anywhere}header{margin-bottom:22px}header p{margin-top:7px;color:#405951}
+.figures{display:grid;gap:8px}.figures:not(:empty){margin:12px 0}.figures img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:white}
+.option-figure{display:block;max-width:100%;height:auto;margin-top:5px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,30px)}
+label{display:block;font-weight:700;margin-bottom:6px}select,button{font:inherit;color:inherit;min-height:48px;border-radius:10px}
+select{width:100%;background:#fff;border:1px solid #91aaa0;padding:8px 10px;margin-bottom:18px}
+button{cursor:pointer;border:1px solid #91aaa0;background:#fff;padding:9px 14px;text-align:left;transition:background .15s,transform .15s}
+button:not(:disabled):hover{background:#e5f2ea}button:not(:disabled):active{transform:translateY(1px)}
+.primary{width:100%;text-align:center;color:white;background:var(--ink);border-color:var(--ink);font-weight:700}
+.primary:not(:disabled):hover{background:#0b3c32}button:disabled{cursor:default}.primary:disabled{background:#e3ebe5;color:#496157;border-color:var(--line)}
+:focus-visible{outline:3px solid #247b62;outline-offset:3px}h2:focus{outline:none}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#405951;font-size:.85rem}
+progress{display:block;width:100%;height:10px;margin:10px 0 18px;accent-color:var(--ink)}
+#options{display:grid;gap:9px;margin:16px 0}.answer{display:grid;grid-template-columns:1.5em 1fr;gap:.45em;width:100%;overflow-wrap:anywhere}
+.correct{background:#d9f0e3;border-color:#288660}.wrong{background:#fce4de;border-color:#af5341}
+#feedback{margin-bottom:12px;font-weight:700;min-height:1.6em}.secondary{margin-top:10px}
+.wide{width:100%;text-align:center}.listen-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.listen-controls button{flex:1 1 auto;text-align:center}
+#listen-options{display:grid;gap:9px;list-style:none;margin:16px 0 0;padding:0}
+.listen-option{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+#listen-status{min-height:1.65em;margin-top:10px;color:#405951}
+footer{margin-top:18px;font-size:.84rem;color:#405951}footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;color:var(--ink);text-underline-offset:3px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;min-height:44px}#review{margin:14px 0}#score{font-size:2rem;font-weight:750;color:var(--ink)}
+[data-enter]{animation:enter .25s ease-out}@keyframes enter{from{opacity:.35;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<main>
+<header data-enter><h1>電腦硬體裝修丙級</h1><p>技術士技能檢定 · 學科練習</p></header>
+<form id="setup" class="panel">
+  <label for="edition">報檢年份</label>
+  <select id="edition"><option value="115">115 年報檢適用</option><option value="116">116 年 1 月 1 日起報檢適用</option></select>
+  <label for="subject">科目</label>
+  <select id="subject"><option value="12000">12000 電腦硬體裝修</option><option value="90011">90011 資訊相關共用科目</option></select>
+  <label for="group">工作項目</label>
+  <select id="group"></select>
+  <label for="count">每回題數</label>
+  <select id="count"><option value="25">25 題</option><option value="50">50 題</option><option value="all">全部題目</option></select>
+  <button class="primary">開始作答</button>
+  <button id="listen-start" type="button" class="secondary wide">耳機聽題</button>
+  <p id="listen-unavailable" class="secondary" hidden>這個瀏覽器無法朗讀題目。</p>
+</form>
+<section id="listen" class="panel" hidden>
+  <div class="meta"><span>耳機聽題</span><span id="listen-position"></span></div>
+  <progress id="listen-progress" aria-label="聽題進度"></progress>
+  <h2 id="listen-question" tabindex="-1"></h2>
+  <div class="figures" id="listen-figures"></div>
+  <ol id="listen-options" role="list" aria-label="選項"></ol>
+  <p id="listen-status" role="status"></p>
+  <div class="listen-controls">
+    <button id="listen-toggle" type="button">暫停</button>
+    <button id="listen-repeat" type="button">重聽本題</button>
+    <button id="listen-next" type="button">下一題</button>
+  </div>
+  <button id="listen-back" type="button" class="secondary">返回科目選擇</button>
+</section>
+<section id="quiz" class="panel" hidden>
+  <div class="meta"><span id="question-meta"></span><span id="position"></span></div>
+  <progress id="progress" aria-label="答題進度"></progress>
+  <h2 id="question" tabindex="-1"></h2>
+  <div class="figures" id="question-figures"></div>
+  <div id="options"></div>
+  <p id="feedback" role="status"></p>
+  <button id="next" class="primary" disabled>下一題</button>
+  <button id="quit" class="secondary">返回科目選擇</button>
+</section>
+<section id="results" class="panel" hidden>
+  <h2 id="result-title" tabindex="-1">練習結果</h2>
+  <p id="score"></p><div id="review"></div>
+  <button id="retry" class="primary" hidden>重練錯題</button>
+  <button id="back" class="secondary">返回科目選擇</button>
+</section>
+<footer><a id="source">官方題庫 PDF</a></footer>
+</main>
+<script src="questions.js"></script>
+<script>
+const find = id => document.getElementById(id);
+const setup = find("setup");
+const quiz = find("quiz");
+const results = find("results");
+const listen = find("listen");
+const letters = ["A", "B", "C", "D"];
+let questions = [];
+let mistakes = [];
+let index = 0;
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+function shuffleOptions(row) {
+  if (row.fixedOrder) return row;
+  const order = shuffle(row.options.map((_, index) => index));
+  return { ...row, answer: order.indexOf(row.answer), options: order.map(index => row.options[index]) };
+}
+
+function showFigures(element, figures = []) {
+  element.replaceChildren(...figures.map((src, i) => {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "本題附圖 " + (i + 1);
+    return img;
+  }));
+}
+
+function appendOptionFigure(element, figure, label) {
+  if (!figure) return;
+  const img = document.createElement("img");
+  img.className = "option-figure";
+  img.src = figure;
+  img.alt = label + "的圖示";
+  element.append(img);
+}
+
+function show(screen) {
+  for (const panel of [setup, quiz, results, listen]) panel.hidden = panel !== screen;
+  window.scrollTo(0, 0);
+}
+
+function start(items) {
+  questions = items;
+  mistakes = [];
+  index = 0;
+  show(quiz);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const row = questions[index];
+  const { number, answer, prompt, options, figures, optionFigures, group } = row;
+  find("question-meta").textContent = "工作項目 " + group + " · 原題第 " + number + " 題";
+  find("position").textContent = "第 " + (index + 1) + "／" + questions.length + " 題";
+  find("progress").max = questions.length;
+  find("progress").value = index;
+  find("question").textContent = prompt;
+  showFigures(find("question-figures"), figures);
+  find("feedback").textContent = "";
+  const next = find("next");
+  next.disabled = true;
+  next.textContent = index + 1 === questions.length ? "查看結果" : "下一題";
+
+  const buttons = options.map((option, choice) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    const letter = document.createElement("strong");
+    letter.textContent = letters[choice];
+    const text = document.createElement("span");
+    text.textContent = option;
+    appendOptionFigure(text, optionFigures?.[choice], option);
+    button.append(letter, text);
+    button.onclick = () => {
+      for (const item of buttons) item.disabled = true;
+      buttons[answer].classList.add("correct");
+      if (choice !== answer) {
+        button.classList.add("wrong");
+        mistakes.push({ row, choice });
+      }
+      find("feedback").textContent = (choice === answer ? "答對了" : "正確答案是 " + letters[answer] + "．" + options[answer]);
+      find("progress").value = index + 1;
+      next.disabled = false;
+    };
+    return button;
+  });
+  find("options").replaceChildren(...buttons);
+  window.scrollTo(0, 0);
+  find("question").focus({ preventScroll: true });
+}
+
+function finish() {
+  show(results);
+  find("score").textContent = "答對 " + (questions.length - mistakes.length) + "／" + questions.length + " 題";
+  find("retry").hidden = mistakes.length === 0;
+  find("review").replaceChildren(...mistakes.map(({ row, choice }) => {
+    const { number, answer, prompt, options, figures, optionFigures, group } = row;
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const selected = document.createElement("p");
+    const solution = document.createElement("p");
+    summary.textContent = group + "・第 " + number + " 題　" + prompt;
+    const illustrations = document.createElement("div");
+    illustrations.className = "figures";
+    showFigures(illustrations, figures);
+    selected.textContent = "你的答案 " + letters[choice] + "．" + options[choice];
+    solution.textContent = "正確答案 " + letters[answer] + "．" + options[answer];
+    appendOptionFigure(selected, optionFigures?.[choice], options[choice]);
+    appendOptionFigure(solution, optionFigures?.[answer], options[answer]);
+    details.append(summary, illustrations, selected, solution);
+    return details;
+  }));
+  find("result-title").focus({ preventScroll: true });
+}
+
+const edition = find("edition");
+const subject = find("subject");
+const groupSelect = find("group");
+const countSelect = find("count");
+
+function activeBank() {
+  return banks[edition.value][subject.value];
+}
+
+function activeRows() {
+  const rows = activeBank().rows;
+  return groupSelect.value === "all" ? [...rows] : rows.filter(row => row.group === groupSelect.value);
+}
+
+function updateCounts() {
+  const size = activeRows().length;
+  for (const option of countSelect.options) {
+    option.disabled = option.value !== "all" && Number(option.value) >= size;
+  }
+  countSelect.querySelector("option[value=all]").textContent = "全部 " + size + " 題";
+  if (countSelect.selectedOptions[0]?.disabled) countSelect.value = "all";
+}
+
+function updateBank() {
+  const bank = activeBank();
+  const options = Object.entries(bank.groups).map(([id, name]) => new Option(id + " " + name, id));
+  groupSelect.replaceChildren(new Option("全部工作項目", "all"), ...options);
+  find("source").href = bank.pdf;
+  updateCounts();
+}
+
+function selectedQuestions() {
+  const rows = activeRows();
+  const count = countSelect.value === "all" ? rows.length : Number(countSelect.value);
+  return shuffle(rows).slice(0, count).map(shuffleOptions);
+}
+
+edition.onchange = subject.onchange = updateBank;
+groupSelect.onchange = updateCounts;
+updateBank();
+
+setup.onsubmit = event => {
+  event.preventDefault();
+  start(selectedQuestions());
+};
+find("next").onclick = () => {
+  index++;
+  if (index === questions.length) finish();
+  else renderQuestion();
+};
+find("retry").onclick = () => start(shuffle(mistakes.map(item => item.row)).map(shuffleOptions));
+find("back").onclick = find("quit").onclick = () => {
+  show(setup);
+  find("subject").focus();
+};
+
+const speech = window.speechSynthesis;
+const listenStart = find("listen-start");
+const listenToggle = find("listen-toggle");
+const listenRepeat = find("listen-repeat");
+const listenNext = find("listen-next");
+const listenOptions = find("listen-options");
+const listenStatus = find("listen-status");
+const spokenNumbers = ["一", "二", "三", "四"];
+const recallDelay = 5000;
+let listeningItems = [];
+let listeningIndex = 0;
+let listeningPart = 0;
+let listeningParts = [];
+let speaking = null;
+let listenTimer;
+let listening = false;
+
+function stopListening() {
+  listening = false;
+  clearTimeout(listenTimer);
+  if (speaking) {
+    speaking = null;
+    speech.cancel();
+  }
+}
+
+function prepareListeningQuestion() {
+  const { answer, prompt, options, figures, optionFigures } = listeningItems[listeningIndex];
+  const figurePrompt = figures ? "本題有附圖，請查看畫面。" : "";
+  const solution = "正確答案是選項" + spokenNumbers[answer] + "。" + options[answer];
+  listeningPart = 0;
+  listeningParts = [
+    { text: "第 " + (listeningIndex + 1) + " 題。" + prompt + figurePrompt, status: "正在朗讀題目" },
+    ...options.map((text, i) => ({ text: "選項" + spokenNumbers[i] + "。" + text, status: "正在朗讀選項" })),
+    { delay: recallDelay, status: "在心裡作答，5 秒後公布答案" },
+    { text: solution, status: solution, answerIndex: answer },
+    { delay: 1000, status: solution },
+  ];
+  find("listen-position").textContent = "第 " + (listeningIndex + 1) + "／" + listeningItems.length + " 題";
+  find("listen-progress").value = listeningIndex;
+  find("listen-question").textContent = prompt;
+  showFigures(find("listen-figures"), figures);
+  listenOptions.replaceChildren(...options.map((option, i) => {
+    const item = document.createElement("li");
+    item.className = "answer listen-option";
+    const number = document.createElement("strong");
+    number.textContent = String(i + 1);
+    const text = document.createElement("span");
+    text.textContent = option;
+    appendOptionFigure(text, optionFigures?.[i], option);
+    item.append(number, text);
+    return item;
+  }));
+  listenNext.disabled = listeningIndex + 1 === listeningItems.length;
+  listenRepeat.disabled = false;
+  listenToggle.disabled = false;
+}
+
+function playListeningPart() {
+  if (!listening) return;
+  if (listeningPart === listeningParts.length) {
+    if (listeningIndex + 1 === listeningItems.length) {
+      stopListening();
+      find("listen-progress").value = listeningItems.length;
+      listenStatus.textContent = "本回聽題結束";
+      listenToggle.disabled = true;
+      return;
+    }
+    listeningIndex++;
+    prepareListeningQuestion();
+  }
+  const part = listeningParts[listeningPart];
+  listenStatus.textContent = part.status;
+  if (part.answerIndex !== undefined) {
+    listenOptions.children[part.answerIndex].classList.add("correct");
+  }
+  if (part.delay) {
+    listenTimer = setTimeout(() => {
+      listeningPart++;
+      playListeningPart();
+    }, part.delay);
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(part.text);
+  const voices = speech.getVoices();
+  const voice = voices.find(item => /^zh[-_]TW$/i.test(item.lang))
+    || voices.find(item => /^zh(?:[-_]CN)?$/i.test(item.lang));
+  utterance.lang = voice?.lang || "zh-TW";
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.95;
+  utterance.onend = () => {
+    if (speaking !== utterance) return;
+    speaking = null;
+    listeningPart++;
+    playListeningPart();
+  };
+  utterance.onerror = () => {
+    if (speaking !== utterance) return;
+    speaking = null;
+    stopListening();
+    listenToggle.textContent = "重試播放";
+    listenStatus.textContent = "無法朗讀。請確認裝置有可用的中文語音，再重試播放。";
+  };
+  speaking = utterance;
+  speech.speak(utterance);
+}
+
+function resumeListening() {
+  listening = true;
+  listenToggle.textContent = "暫停";
+  playListeningPart();
+}
+
+listenStart.disabled = !speech || typeof SpeechSynthesisUtterance !== "function";
+find("listen-unavailable").hidden = !listenStart.disabled;
+listenStart.onclick = () => {
+  listeningItems = selectedQuestions();
+  listeningIndex = 0;
+  find("listen-progress").max = listeningItems.length;
+  show(listen);
+  prepareListeningQuestion();
+  find("listen-question").focus({ preventScroll: true });
+  resumeListening();
+};
+listenToggle.onclick = () => {
+  if (!listening) {
+    resumeListening();
+    return;
+  }
+  stopListening();
+  listenToggle.textContent = "繼續播放";
+  listenStatus.textContent = "已暫停";
+};
+listenRepeat.onclick = () => {
+  stopListening();
+  prepareListeningQuestion();
+  resumeListening();
+};
+listenNext.onclick = () => {
+  stopListening();
+  listeningIndex++;
+  prepareListeningQuestion();
+  resumeListening();
+};
+find("listen-back").onclick = () => {
+  stopListening();
+  show(setup);
+  listenStart.focus();
+};
+window.addEventListener("pagehide", () => {
+  if (listening) listenToggle.click();
+});
+</script>
+</html>
